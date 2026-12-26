@@ -1,0 +1,16 @@
+{
+  "name": "sanskrit-subhashitam",
+  "version": "1.0.0",
+  "description": "Node.js server migrated from tapaskhanra1998/Sanskrit-Subhashitam",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "build": "node --check server.js",
+    "start": "node server.js",
+    "lint": "node --check server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
