@@ -1,9 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { ConcordanceMode, ScriptMode, Subhashita } from '../types';
 import {
   VARNAMALA_GROUPS,
-  buildWordConcordance,
+  WordConcordanceEntry,
   compareDevanagari,
   getBaseLetter,
   getFirstAkshara,
@@ -11,8 +11,12 @@ import {
 } from '../utils/devanagari';
 import { VerseCard } from './VerseCard';
 
+const PAGE_SIZE = 48;
+const WORD_LIST_PAGE = 120;
+
 interface ConcordanceViewProps {
   subhashitas: Subhashita[];
+  wordIndex: WordConcordanceEntry[];
   scriptMode: ScriptMode;
   savedIds: Set<string>;
   onToggleSave: (id: string) => void;
@@ -22,6 +26,7 @@ interface ConcordanceViewProps {
 
 export const ConcordanceView: React.FC<ConcordanceViewProps> = ({
   subhashitas,
+  wordIndex,
   scriptMode,
   savedIds,
   onToggleSave,
@@ -32,8 +37,8 @@ export const ConcordanceView: React.FC<ConcordanceViewProps> = ({
   const [selectedBase, setSelectedBase] = useState<string>('अ');
   const [selectedAkshara, setSelectedAkshara] = useState<string | null>(null);
   const [selectedWord, setSelectedWord] = useState<string | null>(null);
-
-  const wordIndex = useMemo(() => buildWordConcordance(subhashitas), [subhashitas]);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [visibleWordsCount, setVisibleWordsCount] = useState(WORD_LIST_PAGE);
 
   // Compute counts per base Devanagari letter for the active concordance mode
   const letterCounts = useMemo(() => {
@@ -126,6 +131,26 @@ export const ConcordanceView: React.FC<ConcordanceViewProps> = ({
     if (mode !== 'word') return [];
     return selectedBase ? wordIndex.filter((w) => w.baseLetter === selectedBase) : wordIndex;
   }, [mode, selectedBase, wordIndex]);
+
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [mode, selectedBase, selectedAkshara, selectedWord]);
+
+  useEffect(() => {
+    setVisibleWordsCount(WORD_LIST_PAGE);
+  }, [mode, selectedBase]);
+
+  const visibleVerses = useMemo(
+    () => matchedVerses.slice(0, visibleCount),
+    [matchedVerses, visibleCount],
+  );
+  const remainingVerses = matchedVerses.length - visibleVerses.length;
+
+  const visibleWords = useMemo(
+    () => wordsForLetter.slice(0, visibleWordsCount),
+    [wordsForLetter, visibleWordsCount],
+  );
+  const remainingWords = wordsForLetter.length - visibleWords.length;
 
   const handleModeChange = (next: ConcordanceMode) => {
     setMode(next);
@@ -344,7 +369,7 @@ export const ConcordanceView: React.FC<ConcordanceViewProps> = ({
             ) : (
               <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,360px)_1fr]">
                 <div className="max-h-[540px] overflow-y-auto border border-[#E3DFD7] bg-[#FFFFFF] divide-y divide-[#ECE9E2] dark:border-[#2E2B27] dark:bg-[#1D1B19] dark:divide-[#2B2824]">
-                  {wordsForLetter.map((entry) => {
+                  {visibleWords.map((entry) => {
                     const active = selectedWord === entry.word;
                     return (
                       <button
@@ -376,23 +401,45 @@ export const ConcordanceView: React.FC<ConcordanceViewProps> = ({
                       </button>
                     );
                   })}
+                  {remainingWords > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setVisibleWordsCount((prev) => prev + WORD_LIST_PAGE)}
+                      className="w-full px-4 py-3 text-center text-xs font-medium text-[#8B261D] hover:bg-[#F8F7F4] dark:text-[#E27B70] dark:hover:bg-[#24211E]"
+                    >
+                      Show {Math.min(WORD_LIST_PAGE, remainingWords)} more words ({remainingWords} remaining)
+                    </button>
+                  )}
                 </div>
 
                 <div>
                   {selectedWord ? (
-                    <div className="grid grid-cols-1 gap-6">
-                      {matchedVerses.map((v) => (
-                        <VerseCard
-                          key={v.id}
-                          verse={v}
-                          scriptMode={scriptMode}
-                          searchQuery={selectedWord}
-                          isSaved={savedIds.has(v.id)}
-                          onToggleSave={onToggleSave}
-                          onOpenReader={onOpenReader}
-                          onFilterDomain={onFilterDomain}
-                        />
-                      ))}
+                    <div>
+                      <div className="grid grid-cols-1 gap-6">
+                        {visibleVerses.map((v) => (
+                          <VerseCard
+                            key={v.id}
+                            verse={v}
+                            scriptMode={scriptMode}
+                            searchQuery={selectedWord}
+                            isSaved={savedIds.has(v.id)}
+                            onToggleSave={onToggleSave}
+                            onOpenReader={onOpenReader}
+                            onFilterDomain={onFilterDomain}
+                          />
+                        ))}
+                      </div>
+                      {remainingVerses > 0 && (
+                        <div className="mt-6 flex justify-center">
+                          <button
+                            type="button"
+                            onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                            className="inline-flex items-center gap-2 rounded-md border border-[#CFC9BE] bg-[#FFFFFF] px-5 py-2 text-xs font-semibold text-[#181614] hover:border-[#8B261D] hover:text-[#8B261D] dark:border-[#3A3530] dark:bg-[#1D1B19] dark:text-[#F1EDE7]"
+                          >
+                            Show {Math.min(PAGE_SIZE, remainingVerses)} more ({remainingVerses} remaining)
+                          </button>
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <div className="border border-dashed border-[#D6D0C5] p-10 text-center dark:border-[#3A3530]">
@@ -441,19 +488,35 @@ export const ConcordanceView: React.FC<ConcordanceViewProps> = ({
                 )}
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                {matchedVerses.map((verse) => (
-                  <VerseCard
-                    key={verse.id}
-                    verse={verse}
-                    scriptMode={scriptMode}
-                    searchQuery=""
-                    isSaved={savedIds.has(verse.id)}
-                    onToggleSave={onToggleSave}
-                    onOpenReader={onOpenReader}
-                    onFilterDomain={onFilterDomain}
-                  />
-                ))}
+              <div>
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                  {visibleVerses.map((verse) => (
+                    <VerseCard
+                      key={verse.id}
+                      verse={verse}
+                      scriptMode={scriptMode}
+                      searchQuery=""
+                      isSaved={savedIds.has(verse.id)}
+                      onToggleSave={onToggleSave}
+                      onOpenReader={onOpenReader}
+                      onFilterDomain={onFilterDomain}
+                    />
+                  ))}
+                </div>
+                {remainingVerses > 0 && (
+                  <div className="mt-10 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                      className="inline-flex items-center gap-2 rounded-md border border-[#CFC9BE] bg-[#FFFFFF] px-6 py-2.5 text-xs font-semibold text-[#181614] transition-colors hover:border-[#8B261D] hover:text-[#8B261D] dark:border-[#3A3530] dark:bg-[#1D1B19] dark:text-[#F1EDE7] dark:hover:border-[#D15B4F] dark:hover:text-[#E27B70]"
+                    >
+                      Show {Math.min(PAGE_SIZE, remainingVerses)} more
+                      <span className="tabular-nums text-[#6E6860] dark:text-[#A8A29E]">
+                        ({remainingVerses} remaining)
+                      </span>
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </>

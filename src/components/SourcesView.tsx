@@ -68,10 +68,11 @@ export const SourcesView: React.FC = () => {
           <div className="flex flex-wrap items-baseline justify-between gap-4">
             <div>
               <h3 className="font-display text-2xl font-semibold text-[#181614] dark:text-[#F1EDE7]">
-                Subhāṣitāni Saṃskṛte · <span className="font-sanskrit">सुभाषितानि संस्कृते</span>
+                Sanskrit Wikisource Anthology Texts ·{' '}
+                <span className="font-sanskrit">सुभाषितसङ्ग्रहाः</span>
               </h3>
               <p className="mt-1 text-xs text-[#6E6860] dark:text-[#A8A29E]">
-                Sanskrit Wikisource XML Dump (November 16, 2026) · 162 verses · CC BY-SA 4.0
+                Sanskrit Wikisource XML Dump (November 16, 2026) · 3,893 verses · CC BY-SA 4.0
               </p>
             </div>
             <a
@@ -85,10 +86,23 @@ export const SourcesView: React.FC = () => {
             </a>
           </div>
           <p className="mt-3 max-w-prose text-sm leading-relaxed text-[#524E49] dark:text-[#C7C0B6]">
-            All 162 verses from the single-section <em>Subhāṣitāni Saṃskṛte</em> text extracted
-            from the official Wikimedia XML dump of Sanskrit Wikisource and transliterated into
-            UTF-8 IAST (with Devanagari regenerated locally for letter concordance indexing).
-            Digital transcription and compilation formatted under{' '}
+            Includes 1,738 verses from <em>Subhāṣitaratnakośaḥ</em> (
+            <span className="font-sanskrit">सुभाषितरत्नकोशः</span>, compiled by Vidyākara across
+            50 classical <em>vrajyā</em> sections with 692 resolved poet attributions and 8 source
+            citations preserved), 1,040 verses from <em>Subhāṣitāvaliḥ</em> (
+            <span className="font-sanskrit">सुभाषितावलिः</span>, compiled by Vallabhadeva,
+            organized across <em>stuti</em>, <em>kāvya</em>, <em>sujana</em>, <em>durjana</em>,{' '}
+            <em>kṛpaṇa</em>, <em>manasvi</em>, and <em>anyokti</em> sections with poet attributions
+            preserved), 686 distinct verses from <em>Subhāṣitaratnabhāṇḍāgāraḥ</em> (
+            <span className="font-sanskrit">सुभाषितरत्नभाण्डागारः</span>, Saptamaṃ
+            Saṅkīrṇaprakaraṇam — deduplicated across both editions with 492 expanded classical
+            citations), 194 verses from <em>Subhāṣitaratnakaraṇḍakaḥ</em> (
+            <span className="font-sanskrit">सुभाषितरत्नकरण्डकः</span>, Pāramitāparikathā attributed
+            to Ācārya Śūra, across 27 <em>kathā</em> sections plus 3 summary verses), 162 verses
+            from <em>Subhāṣitāni Saṃskṛte</em>, and 73 distinct verses from <em>Subhāṣitāni</em> (
+            <span className="font-sanskrit">सुभाषितानि</span>). Extracted from the official Wikimedia
+            XML dump of Sanskrit Wikisource in UTF-8 IAST, with Devanagari regenerated locally for
+            letter concordance indexing. Digital transcription and compilation formatted under{' '}
             <a
               href="https://creativecommons.org/licenses/by-sa/4.0/"
               target="_blank"

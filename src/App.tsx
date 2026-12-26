@@ -30,6 +30,7 @@ import { getDailySubhashita, matchesSearch } from './utils/search';
 const SAVED_STORAGE_KEY = 'subhashitam-saved-ids';
 const SCRIPT_STORAGE_KEY = 'subhashitam-script-mode';
 const THEME_STORAGE_KEY = 'subhashitam-theme';
+const PAGE_SIZE = 48;
 
 type SortMode = 'varnamala' | 'accession' | 'source';
 
@@ -45,6 +46,7 @@ export default function App() {
   const [showKeyboard, setShowKeyboard] = useState(false);
   const [activeVerse, setActiveVerse] = useState<Subhashita | null>(null);
   const [imgFailed, setImgFailed] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const [scriptMode, setScriptMode] = useState<ScriptMode>(() => {
     try {
@@ -134,10 +136,7 @@ export default function App() {
 
   const dailyVerse = useMemo(() => getDailySubhashita(SUBHASHITAS), []);
 
-  const wordConcordanceCount = useMemo(
-    () => buildWordConcordance(SUBHASHITAS).length,
-    [],
-  );
+  const wordIndex = useMemo(() => buildWordConcordance(SUBHASHITAS), []);
 
   const openingLetters = useMemo(() => {
     const map = new Map<string, number>();
@@ -181,6 +180,25 @@ export default function App() {
     () => SUBHASHITAS.filter((v) => savedIds.has(v.id)),
     [savedIds],
   );
+
+  // Reset pagination whenever filters, search, or sorting change
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [
+    selectedDomain,
+    selectedSource,
+    selectedMeter,
+    selectedLetter,
+    searchQuery,
+    searchScope,
+    sortMode,
+  ]);
+
+  const visibleVerses = useMemo(
+    () => filteredVerses.slice(0, visibleCount),
+    [filteredVerses, visibleCount],
+  );
+  const remainingCount = filteredVerses.length - visibleVerses.length;
 
   const hasActiveFilters =
     searchQuery.trim().length > 0 ||
@@ -442,7 +460,7 @@ export default function App() {
                   </div>
                   <div className="px-4 py-4 sm:px-6">
                     <div className="tabular-nums font-display text-2xl font-semibold text-[#181614] dark:text-[#F1EDE7]">
-                      {wordConcordanceCount}
+                      {wordIndex.length}
                     </div>
                     <div className="text-xs text-[#6E6860] dark:text-[#A8A29E]">
                       Indexed Sanskrit Words
@@ -634,7 +652,8 @@ export default function App() {
               {/* Result summary */}
               <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6E6860] dark:text-[#A8A29E]">
                 <span className="tabular-nums">
-                  Showing {filteredVerses.length} of {SUBHASHITAS.length} subhashitas
+                  Showing {visibleVerses.length} of {filteredVerses.length} matching subhashitas
+                  {filteredVerses.length !== SUBHASHITAS.length ? ` (${SUBHASHITAS.length} total)` : ''}
                   {selectedDomain !== 'all' ? ` · ${DOMAIN_MAP[selectedDomain].title}` : ''}
                   {selectedLetter ? ` · Opening with ${selectedLetter}` : ''}
                 </span>
@@ -660,19 +679,35 @@ export default function App() {
                   </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 gap-6 pb-16 md:grid-cols-2">
-                  {filteredVerses.map((verse) => (
-                    <VerseCard
-                      key={verse.id}
-                      verse={verse}
-                      scriptMode={scriptMode}
-                      searchQuery={searchQuery}
-                      isSaved={savedIds.has(verse.id)}
-                      onToggleSave={toggleSave}
-                      onOpenReader={setActiveVerse}
-                      onFilterDomain={handleFilterDomain}
-                    />
-                  ))}
+                <div className="pb-16">
+                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                    {visibleVerses.map((verse) => (
+                      <VerseCard
+                        key={verse.id}
+                        verse={verse}
+                        scriptMode={scriptMode}
+                        searchQuery={searchQuery}
+                        isSaved={savedIds.has(verse.id)}
+                        onToggleSave={toggleSave}
+                        onOpenReader={setActiveVerse}
+                        onFilterDomain={handleFilterDomain}
+                      />
+                    ))}
+                  </div>
+                  {remainingCount > 0 && (
+                    <div className="mt-10 flex flex-col items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                        className="inline-flex items-center gap-2 rounded-md border border-[#CFC9BE] bg-[#FFFFFF] px-6 py-2.5 text-xs font-semibold text-[#181614] transition-colors hover:border-[#8B261D] hover:text-[#8B261D] dark:border-[#3A3530] dark:bg-[#1D1B19] dark:text-[#F1EDE7] dark:hover:border-[#D15B4F] dark:hover:text-[#E27B70]"
+                      >
+                        Show {Math.min(PAGE_SIZE, remainingCount)} more
+                        <span className="tabular-nums text-[#6E6860] dark:text-[#A8A29E]">
+                          ({remainingCount} remaining)
+                        </span>
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </section>
@@ -682,6 +717,7 @@ export default function App() {
         {activeView === 'concordance' && (
           <ConcordanceView
             subhashitas={SUBHASHITAS}
+            wordIndex={wordIndex}
             scriptMode={scriptMode}
             savedIds={savedIds}
             onToggleSave={toggleSave}

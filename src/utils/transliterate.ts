@@ -108,10 +108,16 @@ function matchConsonant(str: string, pos: number): string | null {
  */
 export function iastToDevanagari(input: string): string {
   const src = input
+    .replace(/[\u200c\u200d\ufeff]/g, '')
     .normalize('NFC')
     .toLowerCase()
     .replace(/’/g, "'")
-    .replace(/ṁ/g, 'ṃ');
+    .replace(/ṁ/g, 'ṃ')
+    .replace(/ò/g, 'o')
+    .replace(/è/g, 'e')
+    .replace(/ṟu?/g, 'ṛ')
+    .replace(/~/g, 'ँ')
+    .replace(/([aāiīuūṛṝḷeioauṃ]):/g, '$1ḥ');
 
   let out = '';
   let i = 0;
