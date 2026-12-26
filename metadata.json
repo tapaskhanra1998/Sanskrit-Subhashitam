@@ -1,4 +1,8 @@
 {
   "name": "Sanskrit Subhashitam",
-  "description": "Migrated starter from tapaskhanra1998/Sanskrit-Subhashitam."
+  "description": "Migrated starter from tapaskhanra1998/Sanskrit-Subhashitam.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
