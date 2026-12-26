@@ -30,7 +30,9 @@ export const VerseCard: React.FC<VerseCardProps> = ({
 
   const handleCopy = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    const text = `${verse.devanagari}\n\n${verse.iast}\n\n"${verse.translation}"\n— ${verse.source}`;
+    const text = verse.translation
+      ? `${verse.devanagari}\n\n${verse.iast}\n\n"${verse.translation}"\n— ${verse.source}`
+      : `${verse.devanagari}\n\n${verse.iast}\n— ${verse.source}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);

@@ -186,23 +186,53 @@ export function buildWordConcordance(items: Subhashita[]): WordConcordanceEntry[
   const map = new Map<string, WordConcordanceEntry>();
 
   for (const sh of items) {
-    for (const w of sh.words) {
-      // Normalize trailing halant/punctuation slightly for grouping
-      const key = w.sa.trim();
-      const existing = map.get(key);
-      if (existing) {
-        if (!existing.subhashitaIds.includes(sh.id)) {
-          existing.subhashitaIds.push(sh.id);
+    if (sh.words.length > 0) {
+      for (const w of sh.words) {
+        const key = w.sa.trim();
+        const existing = map.get(key);
+        if (existing) {
+          if (!existing.subhashitaIds.includes(sh.id)) {
+            existing.subhashitaIds.push(sh.id);
+          }
+        } else {
+          map.set(key, {
+            word: key,
+            baseLetter: getBaseLetter(key),
+            iast: w.iast,
+            sampleMeaning: w.meaning,
+            subhashitaIds: [sh.id],
+          });
         }
-      } else {
-        map.set(key, {
-          word: key,
-          baseLetter: getBaseLetter(key),
-          iast: w.iast,
-          sampleMeaning: w.meaning,
-          subhashitaIds: [sh.id],
-        });
       }
+    } else {
+      // Automatically index distinct Sanskrit tokens from unglossed verses (e.g. Wikisource dump)
+      const saTokens = sh.devanagari
+        .replace(/[।॥!?.,;:"'“”‘’()]/g, ' ')
+        .split(/\s+/)
+        .filter((t) => t.length >= 2);
+      const iastTokens = sh.iast
+        .replace(/[|!?.,;:"'“”‘’()]/g, ' ')
+        .split(/\s+/)
+        .filter((t) => t.length >= 2);
+
+      saTokens.forEach((tok, idx) => {
+        const key = tok.trim();
+        if (!key || !getBaseLetter(key)) return;
+        const existing = map.get(key);
+        if (existing) {
+          if (!existing.subhashitaIds.includes(sh.id)) {
+            existing.subhashitaIds.push(sh.id);
+          }
+        } else {
+          map.set(key, {
+            word: key,
+            baseLetter: getBaseLetter(key),
+            iast: iastTokens[idx] ?? '',
+            sampleMeaning: sh.tags.slice(0, 2).join(', '),
+            subhashitaIds: [sh.id],
+          });
+        }
+      });
     }
   }
 

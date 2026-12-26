@@ -80,9 +80,13 @@ export const VerseReaderModal: React.FC<VerseReaderModalProps> = ({
   const openingAkshara = getFirstAkshara(verse.devanagari);
 
   const handleCopy = async (kind: 'verse' | 'citation') => {
+    const parts = [verse.devanagari, '', verse.iast];
+    if (verse.anvaya) parts.push('', `Anvaya: ${verse.anvaya}`);
+    if (verse.translation) parts.push('', `Meaning: ${verse.translation}`);
+    parts.push('', `Source: ${verse.source} (${verse.meter})`);
     const content =
       kind === 'verse'
-        ? `${verse.devanagari}\n\n${verse.iast}\n\nAnvaya: ${verse.anvaya}\n\nMeaning: ${verse.translation}\n\nSource: ${verse.source} (${verse.meter})`
+        ? parts.join('\n')
         : `${verse.accession} · ${verse.source} · ${verse.author} · Meter: ${verse.meter} · Opening: ${openingAkshara}`;
     try {
       await navigator.clipboard.writeText(content);
@@ -107,15 +111,15 @@ export const VerseReaderModal: React.FC<VerseReaderModalProps> = ({
       '',
       'Transliteration (IAST):',
       verse.iast,
-      '',
-      'Prose Order (Anvaya):',
-      verse.anvaya,
-      '',
-      'Translation:',
-      verse.translation,
-      '',
-      'Word-by-Word Meaning:',
-      ...verse.words.map((w) => `- ${w.sa} (${w.iast}): ${w.meaning}`),
+      ...(verse.anvaya ? ['', 'Prose Order (Anvaya):', verse.anvaya] : []),
+      ...(verse.translation ? ['', 'Translation:', verse.translation] : []),
+      ...(verse.words.length > 0
+        ? [
+            '',
+            'Word-by-Word Meaning:',
+            ...verse.words.map((w) => `- ${w.sa} (${w.iast}): ${w.meaning}`),
+          ]
+        : []),
       '',
       `Note: ${verse.note}`,
     ].join('\n');
@@ -283,52 +287,58 @@ export const VerseReaderModal: React.FC<VerseReaderModalProps> = ({
           {/* Two-column editorial analysis + metadata */}
           <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_260px]">
             <div className="space-y-8">
-              <div>
-                <h3 className="text-xs font-semibold tracking-wider text-[#6E6860] uppercase dark:text-[#A8A29E]">
-                  Translation
-                </h3>
-                <p className="mt-2 font-display text-2xl leading-snug text-[#181614] dark:text-[#F1EDE7]">
-                  {verse.translation}
-                </p>
-              </div>
-
-              <div>
-                <h3 className="text-xs font-semibold tracking-wider text-[#6E6860] uppercase dark:text-[#A8A29E]">
-                  Prose Order · अन्वयः
-                </h3>
-                <p className="font-sanskrit mt-2 text-base leading-relaxed text-[#383430] dark:text-[#DDD7CE]">
-                  {verse.anvaya}
-                </p>
-              </div>
-
-              <div>
-                <h3 className="text-xs font-semibold tracking-wider text-[#6E6860] uppercase dark:text-[#A8A29E]">
-                  Word-by-Word Meaning · पदच्छेदः
-                </h3>
-                <div className="mt-3 overflow-x-auto border border-[#E3DFD7] bg-[#FFFFFF] dark:border-[#2E2B27] dark:bg-[#1D1B19]">
-                  <table className="w-full border-collapse text-left text-sm">
-                    <tbody className="divide-y divide-[#ECE9E2] dark:divide-[#2B2824]">
-                      {verse.words.map((w, idx) => (
-                        <tr key={`${w.sa}-${idx}`}>
-                          <td className="font-sanskrit whitespace-nowrap px-4 py-2.5 font-semibold text-[#181614] dark:text-[#F1EDE7]">
-                            {w.sa}
-                          </td>
-                          <td className="whitespace-nowrap px-4 py-2.5 italic text-[#6E6860] dark:text-[#A8A29E]">
-                            {w.iast}
-                          </td>
-                          <td className="px-4 py-2.5 text-[#383430] dark:text-[#DDD7CE]">
-                            {w.meaning}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+              {verse.translation ? (
+                <div>
+                  <h3 className="text-xs font-semibold tracking-wider text-[#6E6860] uppercase dark:text-[#A8A29E]">
+                    Translation
+                  </h3>
+                  <p className="mt-2 font-display text-2xl leading-snug text-[#181614] dark:text-[#F1EDE7]">
+                    {verse.translation}
+                  </p>
                 </div>
-              </div>
+              ) : null}
+
+              {verse.anvaya ? (
+                <div>
+                  <h3 className="text-xs font-semibold tracking-wider text-[#6E6860] uppercase dark:text-[#A8A29E]">
+                    Prose Order · अन्वयः
+                  </h3>
+                  <p className="font-sanskrit mt-2 text-base leading-relaxed text-[#383430] dark:text-[#DDD7CE]">
+                    {verse.anvaya}
+                  </p>
+                </div>
+              ) : null}
+
+              {verse.words.length > 0 ? (
+                <div>
+                  <h3 className="text-xs font-semibold tracking-wider text-[#6E6860] uppercase dark:text-[#A8A29E]">
+                    Word-by-Word Meaning · पदच्छेदः
+                  </h3>
+                  <div className="mt-3 overflow-x-auto border border-[#E3DFD7] bg-[#FFFFFF] dark:border-[#2E2B27] dark:bg-[#1D1B19]">
+                    <table className="w-full border-collapse text-left text-sm">
+                      <tbody className="divide-y divide-[#ECE9E2] dark:divide-[#2B2824]">
+                        {verse.words.map((w, idx) => (
+                          <tr key={`${w.sa}-${idx}`}>
+                            <td className="font-sanskrit whitespace-nowrap px-4 py-2.5 font-semibold text-[#181614] dark:text-[#F1EDE7]">
+                              {w.sa}
+                            </td>
+                            <td className="whitespace-nowrap px-4 py-2.5 italic text-[#6E6860] dark:text-[#A8A29E]">
+                              {w.iast}
+                            </td>
+                            <td className="px-4 py-2.5 text-[#383430] dark:text-[#DDD7CE]">
+                              {w.meaning}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ) : null}
 
               <div>
                 <h3 className="text-xs font-semibold tracking-wider text-[#6E6860] uppercase dark:text-[#A8A29E]">
-                  Commentary Note
+                  {verse.collection === 'wikisource' ? 'Source & Edition Note' : 'Commentary Note'}
                 </h3>
                 <p className="mt-2 max-w-prose text-sm leading-relaxed text-[#524E49] dark:text-[#C7C0B6]">
                   {verse.note}
@@ -444,6 +454,15 @@ export const VerseReaderModal: React.FC<VerseReaderModalProps> = ({
                   className="flex items-center justify-between text-[#1E3A5F] hover:underline dark:text-[#93B4E0]"
                 >
                   Shloka · Sanskrit.Today
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+                <a
+                  href="https://sa.wikisource.org/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between text-[#1E3A5F] hover:underline dark:text-[#93B4E0]"
+                >
+                  Sanskrit Wikisource
                   <ExternalLink className="h-3 w-3" />
                 </a>
               </div>

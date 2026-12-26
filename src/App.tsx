@@ -235,8 +235,8 @@ export default function App() {
           `${v.accession} — ${DOMAIN_MAP[v.domain].title} (${v.source}, ${v.meter})`,
           v.devanagari,
           v.iast,
-          `Meaning: ${v.translation}`,
-          `Anvaya: ${v.anvaya}`,
+          ...(v.translation ? [`Meaning: ${v.translation}`] : []),
+          ...(v.anvaya ? [`Anvaya: ${v.anvaya}`] : []),
         ].join('\n'),
       )
       .join('\n\n────────────────────────────────────────\n\n');
@@ -421,7 +421,7 @@ export default function App() {
                       {SUBHASHITAS.length}
                     </div>
                     <div className="text-xs text-[#6E6860] dark:text-[#A8A29E]">
-                      Verified Subhashitas
+                      Indexed Subhashitas
                     </div>
                   </div>
                   <div className="px-4 py-4 sm:px-6">
@@ -796,6 +796,14 @@ export default function App() {
               className="hover:text-[#181614] hover:underline dark:hover:text-[#F1EDE7]"
             >
               Shloka.Sanskrit.Today
+            </a>
+            <a
+              href="https://sa.wikisource.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#181614] hover:underline dark:hover:text-[#F1EDE7]"
+            >
+              Sanskrit Wikisource
             </a>
             <button
               type="button"

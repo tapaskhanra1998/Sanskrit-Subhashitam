@@ -63,6 +63,43 @@ export const SourcesView: React.FC = () => {
             tags spanning Dharma, Niti, Vidya, Maitri, Vairagya, and wit.
           </p>
         </div>
+
+        <div className="py-8">
+          <div className="flex flex-wrap items-baseline justify-between gap-4">
+            <div>
+              <h3 className="font-display text-2xl font-semibold text-[#181614] dark:text-[#F1EDE7]">
+                Subhāṣitāni Saṃskṛte · <span className="font-sanskrit">सुभाषितानि संस्कृते</span>
+              </h3>
+              <p className="mt-1 text-xs text-[#6E6860] dark:text-[#A8A29E]">
+                Sanskrit Wikisource XML Dump (November 16, 2026) · 162 verses · CC BY-SA 4.0
+              </p>
+            </div>
+            <a
+              href="https://sa.wikisource.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#8B261D] underline underline-offset-4 hover:text-[#701E16] dark:text-[#E27B70]"
+            >
+              sa.wikisource.org
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          </div>
+          <p className="mt-3 max-w-prose text-sm leading-relaxed text-[#524E49] dark:text-[#C7C0B6]">
+            All 162 verses from the single-section <em>Subhāṣitāni Saṃskṛte</em> text extracted
+            from the official Wikimedia XML dump of Sanskrit Wikisource and transliterated into
+            UTF-8 IAST (with Devanagari regenerated locally for letter concordance indexing).
+            Digital transcription and compilation formatted under{' '}
+            <a
+              href="https://creativecommons.org/licenses/by-sa/4.0/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 hover:text-[#181614] dark:hover:text-[#F1EDE7]"
+            >
+              CC BY-SA 4.0
+            </a>
+            , repository maintained by Roberto de Andrade Martins.
+          </p>
+        </div>
       </div>
 
       {/* Indexing Notes */}

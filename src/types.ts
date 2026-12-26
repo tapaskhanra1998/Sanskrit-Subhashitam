@@ -27,6 +27,8 @@ export interface WordGloss {
 export interface Subhashita {
   id: string;
   accession: string;
+  verseNumber?: number;
+  collection?: 'curated' | 'wikisource';
   devanagari: string;
   iast: string;
   domain: DomainId;
