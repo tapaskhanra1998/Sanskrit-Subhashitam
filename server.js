@@ -8,16 +8,16 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
+const distDir = path.join(__dirname, 'dist');
 
-app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(distDir));
 
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', repository: 'tapaskhanra1998/Sanskrit-Subhashitam' });
+  res.json({ status: 'ok', app: 'Sanskrit Subhashitam' });
 });
 
 app.get('*', (_req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  res.sendFile(path.join(distDir, 'index.html'));
 });
 
 app.listen(PORT, HOST, () => {

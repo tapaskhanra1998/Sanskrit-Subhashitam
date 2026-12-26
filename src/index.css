@@ -1,0 +1,73 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Cormorant Garamond", "Noto Serif Devanagari", Georgia, serif;
+  --font-sanskrit: "Noto Serif Devanagari", "Cormorant Garamond", serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  --color-paper: #F8F7F4;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F1EFEA;
+  --color-hairline: #E3DFD7;
+  --color-ink: #181614;
+  --color-ink-secondary: #524E49;
+  --color-ink-muted: #6E6860;
+  --color-vermilion: #8B261D;
+  --color-vermilion-hover: #701E16;
+  --color-indigo: #1E3A5F;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-sanskrit {
+  font-family: var(--font-sanskrit);
+  font-feature-settings: "liga" 1, "clig" 1;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+mark.search-hit {
+  background-color: #F4E0DD;
+  color: #6B1A13;
+  border-radius: 2px;
+  padding: 0 2px;
+}
+
+.dark mark.search-hit {
+  background-color: #4A221F;
+  color: #F9D9D5;
+}
+
+@media print {
+  header,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
